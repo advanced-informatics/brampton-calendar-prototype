@@ -35,7 +35,7 @@
     reportHeight();
   }
 
-  // --- Schedule rules: weekly organics, garbage and recycling on alternate weeks. ---
+  // --- Schedule rules: weekly organics, garbage and recycling on alternate weeks, yard waste with recycling in season. ---
   function dayStart(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
   function weekIndex(date) {
     var epoch = Date.UTC(2026, 0, 5); // a Monday
@@ -68,6 +68,7 @@
       if (d.getDay() === address.weekday) {
         var alt = (weekIndex(d) % 2 === address.recyclingWeek) ? 'recycling' : 'garbage';
         var item = { date: new Date(d), types: [alt, 'organics'] };
+        if (alt === 'recycling' && d.getMonth() >= data.yardSeason.from && d.getMonth() <= data.yardSeason.to) item.types.push('yard');
         var holiday = holidayEarlierInWeek(d);
         if (holiday) {
           item.movedFrom = new Date(d);

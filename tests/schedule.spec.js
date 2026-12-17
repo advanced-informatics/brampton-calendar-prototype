@@ -135,3 +135,16 @@ test('calendar view: every holiday name fits in its day', async ({ page }) => {
     await page.locator('#next-month').click();
   }
 });
+
+test('yard waste goes with recycling, from April to November only', async ({ page }) => {
+  await selectAddress(page, '300 main', '300 Main Street North, Brampton');
+  const cards = page.locator('#month-collections .card');
+  const pick = async (m) => { await page.locator('#month-btn').click(); await page.getByRole('option', { name: m }).click(); };
+  await pick('November 2026');
+  await expect(cards.filter({ hasText: 'November 6' })).toContainText('Yard waste');
+  await expect(cards.filter({ hasText: 'November 13' })).not.toContainText('Yard waste');
+  await pick('March 2027');
+  await expect(cards.filter({ hasText: 'Yard waste' })).toHaveCount(0);
+  await pick('April 2027');
+  await expect(cards.filter({ hasText: 'Yard waste' })).toHaveCount(2);
+});

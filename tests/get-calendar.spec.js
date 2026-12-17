@@ -41,9 +41,9 @@ test('print gives a wall calendar: 12 months on one landscape page, with holiday
   await expect(months.last().locator('h2')).toHaveText('September 2027');
   await expect(page.locator('.wall__head')).toContainText('Waste collection calendar');
   await expect(page.locator('.wall__address')).toHaveText('Collection days for 300 Main Street North, Brampton');
-  await expect(page.locator('.wall__key li')).toHaveText(['GGarbage', 'RRecycling', 'OOrganics', 'Holiday', '*Moved collection']);
+  await expect(page.locator('.wall__key li')).toHaveText(['GGarbage', 'RRecycling', 'OOrganics', 'YYard waste', 'Holiday', '*Moved collection']);
   const day = (month, n) => months.nth(month).locator('td:not(.is-other)').nth(n - 1);
-  await expect(day(1, 6).locator('.wall__type')).toHaveText(['R', 'O']); // Friday, November 6
+  await expect(day(1, 6).locator('.wall__type')).toHaveText(['R', 'O', 'Y']); // Friday, November 6
   await expect(day(2, 25)).toHaveCSS('background-color', 'rgb(191, 227, 234)');
   await expect(day(2, 25).locator('.wall__type')).toHaveCount(0);
   await expect(day(2, 26).locator('.wall__num')).toHaveText('26*');

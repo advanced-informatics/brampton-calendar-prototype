@@ -1,7 +1,8 @@
 // Sample data only: real Brampton street names with made-up house numbers, and invented collection days and rules.
 // None of it comes from the City of Brampton. Descriptions, reasons and links are placeholders.
 // Each address has a weekday (0 = Sunday) and which week of the two-week cycle recycling falls on.
-// Garbage and recycling alternate weekly; organics are collected every week.
+// Garbage and recycling alternate weekly; organics are collected every week;
+// yard waste goes with recycling, from April to November.
 window.CALENDAR_DATA = {
   wasteTypes: {
     garbage: {
@@ -18,6 +19,11 @@ window.CALENDAR_DATA = {
       label: 'Organics', colour: '#2e8540',
       description: 'Sample text: what goes in organics, and how to put it out.',
       link: '#organics'
+    },
+    yard: {
+      label: 'Yard waste', colour: '#7b3fa0',
+      description: 'Sample text: what counts as yard waste, and how to put it out.',
+      link: '#yard-waste'
     }
   },
   // Why an address has no collection. Placeholder wording.
@@ -51,6 +57,7 @@ window.CALENDAR_DATA = {
     { date: '2027-09-06', name: 'Labour Day' },
     { date: '2027-10-11', name: 'Thanksgiving' }
   ],
+  yardSeason: { from: 3, to: 10 }, // months, 0 = January
   monthsAhead: 12,
   addresses: [
     { id: 'a0', label: '300 Main Street North, Brampton', weekday: 5, recyclingWeek: 1 },

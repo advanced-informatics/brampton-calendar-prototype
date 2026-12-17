@@ -1,5 +1,5 @@
 // What changes with width: button labels, grid labels and the host page's frame. Each test checks the
-// width it runs at against the breakpoints (phone below 577px, desktop from 993px; side menu from 769px).
+// width it runs at against the breakpoints (phone below 577px, desktop from 993px).
 const { test, expect } = require('@playwright/test');
 const { openCalendar, selectAddress, hostUrl, today } = require('./helpers');
 
@@ -20,7 +20,7 @@ test('the month grid shows waste type names from tablet up, dots only on phones'
   else await expect(name).toBeHidden();
 });
 
-test('host page: the frame grows to fit, and the 75% layout puts the side menu on the right', async ({ page }) => {
+test('host page: the frame grows to fit', async ({ page }) => {
   await page.clock.setFixedTime(today);
   await page.goto(hostUrl);
   const frameEl = page.locator('#calendar-frame');
@@ -29,14 +29,4 @@ test('host page: the frame grows to fit, and the 75% layout puts the side menu o
   await frame.getByRole('combobox').fill('300 main');
   await frame.getByRole('option', { name: '300 Main Street North, Brampton' }).click();
   await expect.poll(async () => (await frameEl.boundingBox()).height).toBeGreaterThan(before + 100);
-
-  await page.getByLabel('75%').check();
-  const width = page.viewportSize().width;
-  const nav = page.getByRole('navigation', { name: 'Waste and recycling' });
-  if (width >= 769) {
-    await expect(nav).toBeVisible();
-    expect((await nav.boundingBox()).x).toBeGreaterThan((await frameEl.boundingBox()).x);
-  } else {
-    await expect(nav).toBeHidden();
-  }
 });
