@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Collection schedule calendar</title>
+<link rel="stylesheet" href="calendar.css">
+</head>
+<body>
+  <div class="cal" id="cal">
+    <!-- Changes a screen reader should hear: suggestions found, the schedule shown, a month changed -->
+    <div id="announcer" class="visually-hidden" role="status" aria-live="polite"></div>
+    <!-- Search view -->
+    <form class="search" id="search" role="search" autocomplete="off">
+      <label for="address" class="search__label">Type in your home address:</label>
+      <div class="search__row">
+        <input id="address" class="search__input" type="text" autocomplete="off" placeholder="e.g. 300 Main Street North"
+               role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions" aria-describedby="address-hint">
+        <button type="submit" class="icon-btn icon-btn--solid" aria-label="Search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+        </button>
+      </div>
+      <p id="address-hint" class="visually-hidden">Suggestions appear as you type. Use the up and down arrow keys to move through them and Enter to choose one.</p>
+      <ul id="suggestions" class="suggestions" role="listbox" aria-label="Suggested addresses" hidden></ul>
+      <p id="not-found" class="message" hidden>This address is not found. Please review the address you have entered.</p>
+    </form>
+
+    <!-- Schedule view -->
+    <section id="result" hidden>
+      <!-- Label above a field that looks like the search field, with an X to clear it -->
+      <div class="selected">
+        <p class="selected__label" id="selected-label">Selected address:</p>
+        <div class="search__row">
+          <output class="selected__field" id="selected-address" aria-labelledby="selected-label"></output>
+          <button type="button" class="icon-btn icon-btn--solid" id="change-address" aria-label="Clear address and search again">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="icon-btn icon-btn--solid action-btn" id="open-reminder" aria-label="Get reminder">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg>
+          <span class="action-btn__label" aria-hidden="true">Get reminder</span>
+        </button>
+        <button type="button" class="icon-btn icon-btn--outline-action action-btn" id="open-calendar" aria-label="Get calendar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+          <span class="action-btn__label" aria-hidden="true">Get calendar</span>
+        </button>
+      </div>
+
+      <div id="upcoming"></div>
+
+      <div class="future-head" id="future-head">
+        <h2 class="section-title" id="future-title">Future collections</h2>
+        <div class="view-toggle" role="group" aria-label="View">
+          <button type="button" class="view-btn" id="view-list" aria-pressed="true" aria-label="List view">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>
+          </button>
+          <button type="button" class="view-btn" id="view-calendar" aria-pressed="false" aria-label="Calendar view">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="month-nav" id="month-nav">
+        <button type="button" class="icon-btn icon-btn--plain" id="prev-month" aria-label="Previous month">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+        </button>
+        <div class="month-picker">
+          <button type="button" class="month-picker__btn" id="month-btn" aria-haspopup="listbox" aria-expanded="false"></button>
+          <ul class="month-picker__list" id="month-list" role="listbox" aria-label="Choose a month" tabindex="0" hidden></ul>
+        </div>
+        <button type="button" class="icon-btn icon-btn--plain" id="next-month" aria-label="Next month">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+
+      <div id="month-collections"></div>
+    </section>
+
+    <!-- Reminder view -->
+    <section id="reminder" hidden>
+      <div class="subhead">
+        <button type="button" class="icon-btn icon-btn--outline" id="reminder-back" aria-label="Back to schedule">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+        </button>
+        <h2 class="subhead__title">Get reminder</h2>
+      </div>
+      <form id="reminder-form" novalidate>
+        <div class="error-summary" id="error-summary" role="alert" tabindex="-1" hidden>
+          <p class="error-summary__title">Please provide valid information:</p>
+          <ul id="error-list"></ul>
+        </div>
+        <p class="hint" id="reminder-hint">Select the way of how you would like to be notified about your upcoming collections.</p>
+        <div id="channels"></div>
+        <button type="submit" class="btn btn--solid btn--block" id="sign-up" disabled>Sign me up</button>
+        <p class="small">By signing up to reminders you agree to our <a href="#privacy">Privacy Policy and User Agreement</a>.</p>
+      </form>
+      <div id="reminder-done" class="confirm" hidden tabindex="-1">
+        <p class="confirm__title"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg><strong>You're signed up.</strong></p>
+        <p id="reminder-summary"></p>
+        <p class="small">Prototype only: your details haven't been sent or stored.</p>
+        <button type="button" class="btn btn--outline" id="reminder-finish">Back to schedule</button>
+      </div>
+    </section>
+
+    <!-- Calendar download view: a choice of application, plus print -->
+    <section id="calendar-panel" hidden>
+      <div class="subhead">
+        <button type="button" class="icon-btn icon-btn--outline" id="calendar-back" aria-label="Back to schedule">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+        </button>
+        <h2 class="subhead__title">Get calendar</h2>
+      </div>
+      <p class="hint">Please select your preferred application to use the collection calendar:</p>
+      <div class="app-list">
+        <a class="btn btn--solid btn--block ics-link" href="#" download="collection-schedule.ics" data-app="Google Calendar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
+          Google Calendar
+        </a>
+        <a class="btn btn--solid btn--block ics-link" href="#" download="collection-schedule.ics" data-app="iCal">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
+          iCal
+        </a>
+        <a class="btn btn--solid btn--block ics-link" href="#" download="collection-schedule.ics" data-app="Microsoft Outlook">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
+          Microsoft Outlook
+        </a>
+        <hr class="divider">
+        <button type="button" class="btn btn--outline btn--block" id="print-calendar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z"/></svg>
+          Print calendar
+        </button>
+      </div>
+      <p class="small">Prototype: each application option downloads the same calendar file. The live version would use each application's own way of adding a calendar.</p>
+    </section>
+  </div>
+
+  <!-- Filled in when "Print calendar" is chosen; only this shows on paper. -->
+  <div id="print-sheet" class="print-sheet"></div>
+
+  <script src="data.js"></script>
+  <script src="calendar.js"></script>
+</body>
+</html>
